@@ -1,0 +1,55 @@
+# Render Blueprint — deploys the backend API and React/Vite static frontend together.
+services:
+  # Express + MongoDB + Gemini API (backend/)
+  - type: web
+    name: momento-api
+    runtime: node
+    plan: free
+    rootDir: CE2
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false # MongoDB Atlas connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: FRONTEND_URL
+        sync: false # e.g. https://momento.onrender.com
+      - key: GEMINI_API_KEY
+        sync: false # Google Gemini API key (server-only)
+      - key: GEMINI_MODEL
+        value: gemini-flash-lite-latest
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-flash-latest
+      - key: DAILY_PROCESSING_LIMIT
+        value: "10"
+      - key: MAX_VIDEO_DURATION_SECONDS
+        value: "3600"
+      - key: MAX_AUDIO_UPLOAD_MB
+        value: "50"
+      - key: MAX_DIRECT_VIDEO_DOWNLOAD_MB
+        value: "250"
+      - key: DEMO_LOGIN_ENABLED
+        value: "true"
+      - key: DEMO_EMAIL
+        value: student@momento.ai
+
+  # React + Vite frontend (frontend/)
+  - type: web
+    name: momento
+    runtime: static
+    rootDir: FE
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false # e.g. https://momento-api.onrender.com/api
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

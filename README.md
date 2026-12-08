@@ -1,57 +1,40 @@
-# Momento — Professional Multi-Page Modular Web Application
+# Momento — Lecture Study Companion
 
-Momento is an AI-assisted lecture study companion that transforms recorded lectures into interactive, time-synchronized, testable learning experiences where every wrong quiz answer links back to the exact second that explains it.
+Momento turns a recorded lecture, YouTube link, or direct video URL into a synced transcript, auto-detected chapters, timestamped notes, flashcards, and a server-graded recall quiz where every wrong answer links back to the exact second it was explained.
 
 ---
 
-## 📁 Modular Project Structure
+## Repository Structure
 
-```
-backend_project/
-├── index.html               # Home / Landing Page with Live Sync & Interactive Hub
-├── how.html                 # How It Works Page (3 Steps, Visual Flow, 4 Algorithms)
-├── app.html                 # Study Tool (Library, Player, Synced Transcript, Quiz, Flashcards, Notes)
-├── compare.html             # Why Momento (Feature Comparison Matrix)
-├── login.html               # Authentication Portal (Sign In & Sign Up with Live Validation)
-├── README.md                # Project Overview & Architecture Guide
-├── ARCHITECTURE.md          # Technical Specifications & Data Flow
-│
-├── css/
-│   ├── common.css           # Global Design Tokens, Typography, Site Header, Footer, Toast, Buttons
-│   ├── home.css             # Hero, Demo Sync Strip, Podcast Feature Hub, Testimonials
-│   ├── how.css              # Step Cards, Pipeline Diagram, Algorithm Cards, FAQ Accordion
-│   ├── app.css              # Dropzone, Player Controls, Synced Transcript, Quiz Modal, Flashcards, Notes
-│   ├── compare.css          # Comparison Matrix Tables & Cell Indicators
-│   └── login.css            # Glassmorphism Auth Card, Inputs, Validation Criteria Checklist
-│
-└── js/
-    ├── common.js            # Shared Utilities ($/$$), Toasts, Mobile Menu, Global Auth & Session Manager
-    ├── home.js              # Live Sync Simulation, Interactive Podcast Hub & Audio Telemetry
-    ├── how.js               # FAQ Accordion Handlers & Interactive Algorithm Cues
-    ├── app.js               # Auth Guard, Media Upload/Link Engine, O(log n) Sync, Quiz, Flashcards, Notes
-    ├── compare.js           # Comparison Matrix Interactivity
-    └── login.js             # Sign In / Sign Up Forms, Email Regex Validation, Password Rules, Local Storage DB
+| Folder | Description |
+| :--- | :--- |
+| [`CE1/`](./CE1) | Original CE1 static HTML, CSS, and vanilla JavaScript app (including the initial profile draft files in `CE1/js/`). |
+| [`CE2/`](./CE2) | Node.js + Express 5 + MongoDB REST API (MVC architecture) with Google Gemini (`@google/genai`) transcription & study-kit generation, async job processing, daily quotas, server-side quiz grading, watch progress, saved moments, and automated tests. |
+| [`FE/`](./FE) | React 19 + Vite + React Router frontend with Web Audio MP3 compression, IndexedDB local video playback, live job polling, Study Studio, and Profile & Learning Journey page. |
+
+---
+
+## How to Run Each Folder
+
+### 1. `CE1/` (Original Static Version)
+Serve the `CE1/` directory with any static server (e.g. VS Code Live Server or `npx serve CE1 -l 5500`) and open `index.html`.
+
+### 2. `CE2/` (Backend API — Port `5050`)
+```bash
+cd CE2
+npm install
+cp .env.example .env   # set MONGODB_URI, JWT_SECRET, GEMINI_API_KEY
+npm run dev            # or: npm start
+npm test               # run automated backend test suite
 ```
 
----
+### 3. `FE/` (React Frontend — Port `5173`)
+```bash
+cd FE
+npm install
+cp .env.example .env   # optional; defaults to http://localhost:5050/api
+npm run dev            # starts Vite dev server
+npm run build          # builds production bundle to FE/dist/
+```
 
-## 🗄️ Storage Architecture
-
-| Storage | Key | Description |
-| :--- | :--- | :--- |
-| **LocalStorage** | `momento_users_v1` | Registered users database `[{id, name, email, password, createdAt}]` |
-| **LocalStorage** | `momento_library_v1` | Persistent study sessions, transcripts, chapters, and quiz scores |
-| **LocalStorage** | `momento_streak_v1` | Daily study streak tracking `{current, best, lastDate}` |
-| **LocalStorage** | `momento_notes_<id>` | Timestamped lecture notes for each specific session |
-| **LocalStorage** | `momento_fc_states_<id>` | 3D Flashcard mastery statuses `{known: [], studying: []}` |
-| **SessionStorage** | `momento_current_user` | Active logged-in user `{id, name, email}` |
-| **SessionStorage** | `momento_blob_<id>` | Active video/audio object URL or YouTube stream reference |
-
----
-
-## ⚡ 4 Hand-Coded Core Algorithms
-
-1. **Binary Search Sync ($O(\log n)$):** `findActiveLineIndex(lines, time)` finds the active transcript sentence during video playback in $< 2\text{ms}$.
-2. **Keyword-Frequency Chapter Detection:** `detectChapters(lines)` analyzes keyword frequencies using a sliding window to automatically delineate lecture topics.
-3. **Rule-Based Quiz Synthesis:** `generateQuiz(session, length)` creates fill-in-the-blank questions and selects distractors from other chapters without requiring an external LLM.
-4. **Streak & Mastery Engine:** `recordStreak(score)` tracks continuous daily study activity and unlocks mastery badges.
+For full deployment instructions (Render Blueprint in `render.yaml` + MongoDB Atlas), see [`CE2/README.md`](./CE2/README.md) and [`FE/README.md`](./FE/README.md).
