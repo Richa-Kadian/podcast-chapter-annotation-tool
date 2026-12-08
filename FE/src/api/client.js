@@ -9,7 +9,7 @@ function resolveApiBase() {
   if (host === 'localhost' || host === '127.0.0.1') {
     return 'http://localhost:5050/api';
   }
-  return 'https://momento-api.onrender.com/api';
+  return 'https://momento-backend-tueo.onrender.com/api';
 }
 
 export const API_BASE_URL = resolveApiBase();
