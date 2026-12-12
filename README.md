@@ -2,6 +2,11 @@
 
 Momento turns a recorded lecture, YouTube link, or direct video URL into a synced transcript, auto-detected chapters, timestamped notes, flashcards, and a server-graded recall quiz where every wrong answer links back to the exact second it was explained.
 
+## Live Deployment
+
+- **Frontend (React + Vite on Render):** https://momento-frontend-psul.onrender.com/
+- **Backend API (Express + MongoDB + Gemini on Render):** https://momento-backend-tueo.onrender.com/api/health
+
 ---
 
 ## Repository Structure
